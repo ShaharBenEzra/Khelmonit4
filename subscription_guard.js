@@ -39,8 +39,10 @@
 
         "#sub-screen { position: fixed; inset: 0; z-index: 2147483000; display: flex;",
         "  align-items: center; justify-content: center; direction: rtl;",
-        "  font-family: 'Heebo', 'Segoe UI', Arial, sans-serif; color: #eef2f6;",
-        "  --sub-accent: var(--gold, #d4af37);",
+        "  font-family: 'IBM Plex Sans Hebrew', 'Heebo', 'Segoe UI', Arial, sans-serif; color: #eef2f6;",
+        // צבע קבוע ולא צבע ערכת הצבעים: המסך הזה תמיד כהה, וערכת היום (שקד)
+        // היא ירוק-זית כהה שכמעט לא נקרא עליו
+        "  --sub-accent: #d4af37;",
         "  background:",
         "    radial-gradient(ellipse at 20% 15%, color-mix(in srgb, var(--sub-accent) 22%, transparent), transparent 55%),",
         "    radial-gradient(ellipse at 85% 90%, color-mix(in srgb, var(--sub-accent) 14%, transparent), transparent 50%),",

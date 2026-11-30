@@ -1,0 +1,1637 @@
+/* ============================================
+   BUILDING DASHBOARD - DESIGN SYSTEM
+   מסך שחור חם, ייצוג עומק ע"י בהירות בלבד (בלי מסגרות וצללים),
+   וצבע אחד בלבד על נתונים - צהוב תורמוס בערכת ברירת המחדל.
+   ============================================ */
+
+/* --- 1. DESIGN TOKENS ---
+   כל ערכת צבעים מחליפה רק את המשתנים האלה (סעיף 2).
+   ground  = רקע המסך      surface = פאנל      raised = כרטיס בתוך פאנל
+   accent  = הצבע היחיד שעל נתונים (טווחי טמפרטורה, ספירה לאחור, "היום")
+   on-accent = טקסט על גבי accent (כפתור שמירה בחלון הניהול) */
+body {
+    color-scheme: dark;   /* מונע מ-WebView (Fully Kiosk) להכהות את הדף בעצמו */
+    --ground:        #0b0d10;
+    --surface:       #14171b;
+    --raised:        #1f2329;
+    --line:          #2a2f36;
+    --text:          #f5f7fa;
+    --muted:         #b2b8c0;
+    --faint:         #8f959d;
+    --accent:        #6cb8e8;
+    --accent-soft:   #16293a;
+    --on-accent:     #06131c;
+    --positive:      #6fd39a;
+    --positive-soft: #14261b;
+    --negative:      #ef5a5f;
+    --negative-soft: #2c1719;
+    --warning:       #e5a93b;
+    --ynet-red:      #c8102e;
+    --frame:         var(--surface);   /* צבע המסגרת שמסביב למסך (סעיף 4) */
+
+    /* Radius - כרטיסים רכים, פקדים עגולים לגמרי */
+    --r-sm:  10px;
+    --r-md:  14px;
+    --r-lg:  20px;
+
+    /* צללים - רק למה שבאמת צף (חלון הניהול, פאנל הצבעים) */
+    --shadow-sm:  0 2px 8px rgba(0,0,0,0.25);
+    --shadow-md:  0 8px 24px rgba(0,0,0,0.4);
+    --shadow-lg:  0 16px 48px rgba(0,0,0,0.55);
+
+    --font: 'IBM Plex Sans Hebrew', 'Heebo', system-ui, sans-serif;
+    --bar-height: 50px;
+    --ticker-speed: 180s;
+
+    /* שמות ישנים - חלון הניהול (סעיף 14) עדיין משתמש בהם */
+    --bg:          var(--ground);
+    --surface-2:   var(--raised);
+    --border:      var(--line);
+    --text-muted:  var(--muted);
+    --text-faint:  var(--faint);
+    --gold:        var(--accent);
+    --gold-light:  var(--accent-soft);
+    --gold-dim:    var(--accent);
+    --red:         var(--negative);
+    --green:       var(--positive);
+}
+
+/* --- 2. ערכות צבעים - נבחרות ע"י theme_picker.js
+       (ללא class = כחול פלדה; שאר הערכות = class בשם theme-<id> על ה-body).
+       ערכות בהירות (day / morning / almond) - theme_picker.js מסיר מהן את dark-mode --- */
+
+/* תורמוס (ברירת מחדל): שחור חם וצהוב של גרגר תורמוס */
+body.theme-gold {
+    --ground:        #0e0d0b;
+    --surface:       #181714;
+    --raised:        #25231f;
+    --line:          #302d28;
+    --text:          #faf8f3;
+    --muted:         #bab5ab;
+    --faint:         #979288;
+    --accent:        #f2c94c;
+    --accent-soft:   #2e2712;
+    --on-accent:     #1a1404;
+    --positive:      #8fd18b;
+    --positive-soft: #18251a;
+}
+
+/* אזמרגד - ירוק עמוק; הירוק הוא גם צבע ה"תקין" */
+body.theme-emerald {
+    --ground:        #0a0f0c;
+    --surface:       #121a15;
+    --raised:        #1c2620;
+    --line:          #26332b;
+    --text:          #f2f8f4;
+    --muted:         #aebdb3;
+    --faint:         #8d9c92;
+    --accent:        #4fd6a0;
+    --accent-soft:   #11291e;
+    --on-accent:     #04170f;
+    --positive:      #4fd6a0;
+    --positive-soft: #11291e;
+}
+
+/* מונוכרום - שחור אמיתי, נגיעת כחול חשמלי */
+body.theme-mono {
+    --ground:        #000000;
+    --surface:       #111111;
+    --raised:        #232323;
+    --line:          #2e2e2e;
+    --text:          #ffffff;
+    --muted:         #b4b4b4;
+    --faint:         #949494;
+    --accent:        #4ea3ff;
+    --accent-soft:   #0f2236;
+    --on-accent:     #00142a;
+}
+
+/* ים תיכון - טורקיז עמוק עם אלמוג */
+body.theme-sea {
+    --ground:        #061412;
+    --surface:       #0e1f1c;
+    --raised:        #172b27;
+    --line:          #22372f;
+    --text:          #f0f7f5;
+    --muted:         #a9c0ba;
+    --faint:         #87a09a;
+    --accent:        #ff8a65;
+    --accent-soft:   #33201a;
+    --on-accent:     #2a0e04;
+    --positive:      #5fd3b8;
+    --positive-soft: #10291f;
+}
+
+/* יין ושמפניה - בורדו כהה עם זהב רך */
+body.theme-wine {
+    --ground:        #120a0c;
+    --surface:       #1d1215;
+    --raised:        #2a1b1f;
+    --line:          #362329;
+    --text:          #fbf4f5;
+    --muted:         #c4b2b6;
+    --faint:         #a08f93;
+    --accent:        #e8c39e;
+    --accent-soft:   #33261a;
+    --on-accent:     #241708;
+    --positive:      #8fd18b;
+    --positive-soft: #18251a;
+}
+
+/* גחלים - גרפיט עם כתום בוער */
+body.theme-ember {
+    --ground:        #0d0d0e;
+    --surface:       #18181a;
+    --raised:        #242427;
+    --line:          #2f2f33;
+    --text:          #fafafa;
+    --muted:         #b6b6ba;
+    --faint:         #949499;
+    --accent:        #ff7a33;
+    --accent-soft:   #33190b;
+    --on-accent:     #2a0f00;
+}
+
+/* לילה - כחול לילה עמוק עם מנטה */
+body.theme-night {
+    --ground:        #070b16;
+    --surface:       #0f1626;
+    --raised:        #1a2236;
+    --line:          #252f47;
+    --text:          #f2f5fb;
+    --muted:         #aeb7cc;
+    --faint:         #8b95ab;
+    --accent:        #7ee0c3;
+    --accent-soft:   #123029;
+    --on-accent:     #05201a;
+    --positive:      #7ee0c3;
+    --positive-soft: #123029;
+}
+
+/* מצב יום - שמש חזקה: רקע בהיר וניגודיות גבוהה לקריאות במסך שטוף שמש.
+   ערכה זו תמיד בהירה - theme_picker.js מסיר את class="dark-mode" כשהיא נבחרת */
+body.theme-day {
+    --ground:        #efeeea;
+    --surface:       #ffffff;
+    --raised:        #e8e6e1;
+    --line:          #d3d0c9;
+    --text:          #0b0b0c;
+    --muted:         #3d3d42;
+    --faint:         #55555c;
+    --accent:        #b45309;
+    --accent-soft:   #fdecd2;
+    --on-accent:     #ffffff;
+    --positive:      #1f7a45;
+    --positive-soft: #dcf5e4;
+    --negative:      #c4242a;
+    --negative-soft: #fde8e6;
+    --frame:         #d9d6cf;
+}
+
+/* בוקר - בהיר וקריר, כחול עז */
+body.theme-morning {
+    --ground:        #eef2f7;
+    --surface:       #ffffff;
+    --raised:        #e4e9f0;
+    --line:          #cfd6e0;
+    --text:          #0d1320;
+    --muted:         #3b4556;
+    --faint:         #525c6d;
+    --accent:        #1d5fd1;
+    --accent-soft:   #dde8fb;
+    --on-accent:     #ffffff;
+    --frame:         #d5dce7;
+}
+
+/* שקד - בהיר וחמים, ירוק זית */
+body.theme-almond {
+    --ground:        #f2eee7;
+    --surface:       #fffdf9;
+    --raised:        #e9e3d8;
+    --line:          #d6cebf;
+    --text:          #1a1712;
+    --muted:         #423c33;
+    --faint:         #5a5348;
+    --accent:        #4d6b1f;
+    --accent-soft:   #e6eed6;
+    --on-accent:     #ffffff;
+    --frame:         #ddd5c7;
+}
+
+/* מה שמשותף לכל הערכות הבהירות */
+body.theme-day,
+body.theme-morning,
+body.theme-almond {
+    color-scheme: light;
+    --positive:      #1f7a45;
+    --positive-soft: #dcf5e4;
+    --negative:      #c4242a;
+    --negative-soft: #fde8e6;
+    --shadow-md:     0 8px 24px rgba(0,0,0,0.12);
+    --shadow-lg:     0 16px 48px rgba(0,0,0,0.18);
+}
+
+/* --- 3. BASE & RESET --- */
+*, *::before, *::after { box-sizing: border-box; }
+
+html, body {
+    height: 100vh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+body {
+    background-color: var(--ground);
+    font-family: var(--font);
+    color: var(--text);
+    direction: rtl;
+    -webkit-font-smoothing: antialiased;
+    transition: background-color 0.4s ease, color 0.3s ease;
+}
+
+.material-symbols-outlined { font-variation-settings: 'wght' 300; }
+
+/* --- 4. LAYOUT ---
+   #tv-stage הוא קנבס בגודל פיקסלים קבוע (1280x720 - תואם את ה-viewport meta).
+   כל המידות בפנים מחושבות ביחס לקנבס הזה ולא לגודל המסך בפועל.
+   stage_scale.js מפעיל transform:scale אחיד על #tv-stage כדי להתאים
+   אותו לכל מסך/רזולוציה בפרופורציה נכונה (Fully Kiosk / TVBro).
+
+   מסגרת: כל המסך יושב בתוך "מסך פנימי" מעוגל, 12px מהקצה (--frame-w),
+   על רקע בצבע המסגרת (--frame) ועם קו דק בצבע המבטא.
+
+   חשבון הרשת: 1280 = 12 (מסגרת) + 20 (שוליים) + 392 (עמודת שעון) + 28 (רווח)
+                      + 796 (לוח) + 20 (שוליים) + 12 (מסגרת).
+   הלוח: 796 = 390 + 16 + 390, ושורת הסטטוס פרושה על שתי העמודות. --- */
+#tv-stage {
+    --frame-w: 12px;
+    --frame-r: 26px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1280px;
+    height: 720px;
+    transform-origin: 0 0;
+    overflow: hidden;
+    background: var(--frame);
+    transition: background 0.4s ease, opacity 2s ease;
+}
+/* המסך הפנימי */
+#tv-stage::before {
+    content: "";
+    position: absolute;
+    inset: var(--frame-w);
+    border-radius: var(--frame-r);
+    background: var(--ground);
+    transition: background 0.4s ease;
+}
+/* הקו הדק שמסביב - מעל הכל (כולל בר החדשות), לא תופס לחיצות */
+#tv-stage::after {
+    content: "";
+    position: absolute;
+    inset: var(--frame-w);
+    border-radius: var(--frame-r);
+    border: 2px solid var(--accent);
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 1003;
+}
+
+.main-wrapper {
+    position: absolute;
+    inset: var(--frame-w) var(--frame-w) calc(var(--bar-height) + var(--frame-w)) var(--frame-w);
+    display: grid;
+    grid-template-columns: 392px 1fr;
+    gap: 28px;
+    padding: 18px 20px 14px;
+}
+
+/* החשכה בלילה המאוחר (ערכה אוטומטית בלבד, ראו DashboardAutoTheme ב-index.html):
+   המסך כולו נחלש על רקע שחור, במעבר איטי */
+body.is-dimmed { background-color: #000000; }
+body.is-dimmed #tv-stage { opacity: 0.4; }
+
+/* --- 5. עמודת השעון ומזג האוויר --- */
+.hero-col {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+.identity { display: flex; align-items: baseline; gap: 12px; }
+.project-name {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--text);
+}
+.area-line {
+    font-size: 15px;
+    color: var(--muted);
+}
+
+.clock-section {
+    margin-top: 6px;
+    display: flex;
+    flex-direction: column;
+}
+.big-time {
+    font-size: 132px;
+    font-weight: 200;
+    line-height: 1;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    margin-inline-start: -6px; /* מיישר את קו הספרות הדק לקו הטקסט שמעליו */
+}
+.date-line {
+    margin-top: 4px;
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text);
+}
+.hebrew-date {
+    margin-top: 2px;
+    min-height: 26px;
+    font-size: 18px;
+    color: var(--muted);
+}
+
+/* הכרטיס ממלא את גובה העמודה, ופסי התחזית נמתחים לגובה שנשאר */
+.weather-card {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    margin-top: 22px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: 18px 20px 16px;
+    transition: background 0.4s ease;
+}
+.current-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+.main-icon {
+    font-size: 46px !important;
+    color: var(--accent);
+}
+.main-temp {
+    font-size: 58px;
+    font-weight: 300;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+}
+.current-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-inline-start: 6px;
+}
+.weather-desc  { font-size: 18px; font-weight: 500; color: var(--text); }
+.weather-range { font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+/* תחזית 7 ימים: עמודה לכל יום, והפס הצהוב הוא טווח הטמפרטורות של אותו יום
+   על סקאלה אחת משותפת לכל השבוע (weather_script.js מחשב top/bottom באחוזים) */
+.forecast-section {
+    flex: 1;
+    min-height: 0;
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+}
+.forecast-item {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+.fc-day  { font-size: 14px; font-weight: 500; color: var(--muted); white-space: nowrap; }
+.fc-icon { font-size: 22px !important; color: var(--muted); }
+.fc-max  { font-size: 16px; font-weight: 500; color: var(--text); font-variant-numeric: tabular-nums; }
+.fc-min  { font-size: 14px; color: var(--faint); font-variant-numeric: tabular-nums; }
+.fc-track {
+    position: relative;
+    flex: 1;
+    min-height: 40px;
+    width: 6px;
+    border-radius: 999px;
+    background: var(--raised);
+}
+.fc-fill {
+    position: absolute;
+    inset-inline: 0;
+    border-radius: 999px;
+    background: var(--accent);
+}
+.forecast-item.is-today .fc-day { color: var(--text); font-weight: 600; }
+
+/* תחתית העמודה: נגן המוזיקה. 84px מימין שמורים לכפתורי הניהול והצבעים (סעיף 11) */
+.hero-foot {
+    flex-shrink: 0;
+    display: flex;
+    padding-inline-start: 84px;
+}
+.hero-foot .radio-bar { flex: 1; }
+
+/* --- 6. הלוח --- */
+.board {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 16px;
+    min-height: 0;
+}
+
+.panel {
+    background: var(--surface);
+    border-radius: var(--r-lg);
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    transition: background 0.4s ease;
+}
+.building-status-section { grid-column: 1 / -1; padding-bottom: 18px; }
+
+.section-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+    flex-shrink: 0;
+}
+.section-header h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text);
+}
+.section-header .material-symbols-outlined {
+    font-size: 22px;
+    color: var(--muted);
+}
+
+.panel-empty {
+    margin: 0;
+    padding: 10px 0;
+    font-size: 15px;
+    color: var(--muted);
+}
+
+/* --- 7. הודעות --- */
+.notices-list {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+}
+
+/* notices_script.js מפעיל גלילה רק אם התוכן בפועל לא נכנס בגובה הזמין -
+   כך שעם 3-4 הודעות קצרות זה נשאר סטטי, ורק אם מוסיפים עוד הודעות זה
+   עובר אוטומטית לגלילה רציפה (במהירות קבועה - לא צריך לכייל שוב ידנית) */
+.notices-track {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+.notices-track.is-scrolling {
+    animation: notices-scroll linear infinite;
+    animation-duration: var(--notices-scroll-duration, 20s);
+}
+.notices-track.is-scrolling:hover { animation-play-state: paused; }
+@keyframes notices-scroll {
+    0%   { transform: translateY(0); }
+    100% { transform: translateY(-50%); }
+}
+
+.notice-item {
+    background: var(--raised);
+    border-radius: var(--r-md);
+    padding: 10px 16px 11px;
+    transition: background 0.3s ease;
+}
+.notice-item h3 {
+    margin: 0 0 3px 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+}
+.notice-item p {
+    margin: 0;
+    font-size: 15px;
+    color: var(--muted);
+    line-height: 1.45;
+}
+/* הודעה דחופה: רקע אדום כהה וכותרת אדומה - האדום היחיד על המסך */
+.notice-item.active-notice { background: var(--negative-soft); }
+.notice-item.active-notice h3 { color: var(--negative); }
+.notice-item.active-notice p  { color: var(--text); }
+
+/* QR codes */
+.qr-container-mini {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    margin-top: auto;
+    flex-shrink: 0;
+}
+.qr-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+}
+.qr-label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    text-align: center;
+    white-space: nowrap;
+}
+.qr-item img {
+    width: 76px;
+    height: 76px;
+    padding: 5px;
+    background: #ffffff;
+    border-radius: var(--r-sm);
+}
+
+/* QR יחיד (תורמוס 8): שורה אחת - הטקסט מימין והקוד משמאל (ב-RTL),
+   כדי לחסוך גובה להודעות */
+.qr-container-mini.is-single .qr-item {
+    flex-direction: row;
+    justify-content: space-between;
+    gap: 16px;
+    background: var(--raised);
+    border-radius: var(--r-md);
+    padding: 8px;
+    padding-inline-start: 16px;
+}
+.qr-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+.qr-container-mini.is-single .qr-label {
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+    text-align: start;
+}
+.qr-hint {
+    font-size: 15px;
+    color: var(--muted);
+}
+.qr-container-mini.is-single .qr-item img {
+    width: 72px;
+    height: 72px;
+}
+
+/* --- 8. שבת ומועדים --- */
+.shabbat-times { flex-shrink: 0; }
+.shabbat-card {
+    background: var(--raised);
+    border-radius: var(--r-md);
+    padding: 14px 16px 16px;
+    margin-bottom: 6px;
+}
+.shabbat-title {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text);
+}
+.shabbat-title .material-symbols-outlined { font-size: 20px; color: var(--accent); }
+/* ספירה לאחור עד כניסת שבת - מתעדכנת כל 30 שניות */
+.shabbat-countdown {
+    margin-top: 2px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+}
+.shabbat-times-row {
+    display: flex;
+    gap: 24px;
+    margin-top: 12px;
+}
+.shabbat-time {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+}
+.shabbat-label { font-size: 14px; color: var(--muted); }
+.shabbat-value {
+    font-size: 36px;
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+}
+
+.events-list {
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+.event-card {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 2px;
+}
+.event-card + .event-card { border-top: 1px solid var(--line); }
+.event-date {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 44px;
+    flex-shrink: 0;
+}
+.event-date .day {
+    font-size: 30px;
+    font-weight: 300;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+}
+.event-date .month { font-size: 13px; color: var(--muted); margin-top: 3px; }
+.event-info { min-width: 0; }
+.event-info h4 {
+    margin: 0 0 1px 0;
+    font-size: 17px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.event-info p { margin: 0; font-size: 14px; color: var(--muted); }
+.event-info p.is-soon { color: var(--accent); font-weight: 500; }
+
+/* --- 9. סטטוס בניין - שורה אחת, עמודה לכל פריט --- */
+.status-column-wrapper {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 10px;
+}
+/* האייקון יושב באותה שורה עם הכותרת הקטנה (absolute), והערך מתחתיהם */
+.status-item-mini {
+    position: relative;
+    padding: 11px 12px 12px;
+    background: var(--raised);
+    border-radius: var(--r-md);
+    min-width: 0;
+}
+.status-item-mini .status-icon {
+    position: absolute;
+    top: 13px;
+    inset-inline-start: 12px;
+    width: 18px;
+    display: flex;
+    justify-content: center;
+    color: var(--muted);
+    font-size: 15px;
+}
+.status-label {
+    display: block;
+    padding-inline-start: 24px;
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.status-value {
+    display: block;
+    margin-top: 1px;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.3;
+    color: var(--text);
+}
+.status-value.highlight { color: var(--positive); }
+/* state: "warning" ב-building_status_data.js → status-warning */
+.status-value.status-warning { color: var(--negative); }
+
+/* "היום" / "מחר" - building_status_script.js מוסיף כשיום השבוע מופיע בטקסט.
+   כרטיס של "היום" מקבל גם רקע בגוון המבטא, כדי שיבלוט מרחוק */
+.status-when {
+    display: block;
+    margin-top: 3px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+}
+.status-when.is-tomorrow { color: var(--muted); font-weight: 500; }
+.status-item-mini.is-today { background: var(--accent-soft); }
+
+/* כפתור הצג/הסתר לחלון התמונה - בקצה השמאלי של הכותרת. ראו side_image_script.js */
+.image-toggle-btn {
+    margin-inline-start: auto;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faint);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.image-toggle-btn:hover { background: var(--raised); color: var(--text); }
+.image-toggle-btn.is-on { background: var(--accent-soft); color: var(--accent); }
+.image-toggle-btn.is-locked { opacity: 0.5; cursor: default; }
+.section-header .image-toggle-btn .material-symbols-outlined {
+    font-size: 19px;
+    color: inherit;
+}
+
+/* שורת הסטטוס + חלון התמונה (side_image_data.js). התמונה מוסתרת כברירת מחדל;
+   כשמדליקים אותה היא תופסת את הקצה השמאלי של השורה, בגובה הכרטיסים */
+.status-row {
+    display: flex;
+    gap: 10px;
+}
+.status-row .status-column-wrapper { flex: 1; min-width: 0; }
+.side-image-window {
+    display: none;
+    flex: 0 0 168px;
+    background: var(--raised);
+    border-radius: var(--r-md);
+    overflow: hidden;
+    align-items: center;
+    justify-content: center;
+}
+.side-image-window.is-visible { display: flex; }
+.side-image-window img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* --- 10. MUSIC BAR (גלגלצ / מוזיקת הבית) ---
+   פקד ראשי מסומן בהיפוך צבעים (טקסט על רקע בהיר), לא בצבע המבטא */
+.radio-bar {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--raised);
+    border-radius: 999px;
+    padding: 6px;
+    user-select: none;
+    transition: background 0.3s ease;
+}
+/* רק אזור הנגינה לוחצני - כדי שלחיצה על בורר המקור לא תפעיל/תעצור השמעה */
+.radio-bar .radio-play {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+}
+.radio-bar .radio-icon-wrap {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--surface);
+    color: var(--text);
+    flex-shrink: 0;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.radio-bar .radio-play:active .radio-icon-wrap { transform: scale(0.94); }
+.radio-bar .radio-icon-wrap .material-symbols-outlined { font-size: 20px; }
+.radio-bar .radio-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    white-space: nowrap;
+}
+.radio-bar .radio-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+}
+.radio-bar .radio-bars span {
+    width: 3px;
+    height: 4px;
+    background: var(--muted);
+    border-radius: 2px;
+    opacity: 0.5;
+}
+.radio-bar.is-playing .radio-icon-wrap {
+    background: var(--text);
+    color: var(--ground);
+}
+.radio-bar.is-playing .radio-bars span {
+    background: var(--accent);
+    opacity: 1;
+    animation: radio-bounce 0.9s ease-in-out infinite;
+}
+.radio-bar.is-playing .radio-bars span:nth-child(1) { animation-delay: 0s; }
+.radio-bar.is-playing .radio-bars span:nth-child(2) { animation-delay: 0.2s; }
+.radio-bar.is-playing .radio-bars span:nth-child(3) { animation-delay: 0.4s; }
+/* התחברות מחדש - האקולייזר נעצר, כדי שהבר לא יעמיד פנים שמנגן */
+.radio-bar.is-reconnecting .radio-bars span { animation: none; opacity: 0.5; background: var(--muted); }
+@keyframes radio-bounce {
+    0%, 100% { height: 4px; }
+    50%      { height: 14px; }
+}
+
+/* בורר המקור - נדחף לקצה השני של הבר (margin-inline-start ב-RTL = שמאלה) */
+.radio-source-switch {
+    display: flex;
+    gap: 2px;
+    margin-inline-start: auto;
+    padding: 3px;
+    background: var(--surface);
+    border-radius: 999px;
+    flex-shrink: 0;
+}
+.radio-source-chip {
+    width: 34px;
+    height: 26px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faint);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+}
+.radio-source-chip .material-symbols-outlined {
+    font-size: 18px;
+    color: inherit;
+}
+.radio-source-chip:hover { color: var(--text); }
+.radio-source-chip.is-selected {
+    background: var(--text);
+    color: var(--ground);
+}
+
+/* --- 11. כפתורי ניהול וצבעים + פאנל הצבעים ---
+   יושבים בתחתית עמודת השעון (מימין, ב-RTL), באותה שורה עם נגן המוזיקה.
+   מימין: המסגרת + 20px ריפוד של .main-wrapper.
+   מלמטה: בר החדשות + המסגרת + 14px ריפוד, ועוד 5px כדי שהמרכז שלהם (34px)
+   ייפול על המרכז של הנגן (44px). */
+.admin-toggle-btn,
+.theme-picker-btn {
+    position: absolute;
+    bottom: calc(var(--bar-height) + var(--frame-w) + 19px);
+    z-index: 1001;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--faint);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.theme-picker-btn  { right: calc(var(--frame-w) + 20px); }
+.admin-toggle-btn  { right: calc(var(--frame-w) + 62px); }
+.admin-toggle-btn:hover,
+.theme-picker-btn:hover { background: var(--raised); color: var(--text); }
+.admin-toggle-btn:active,
+.theme-picker-btn:active { transform: scale(0.94); }
+.admin-toggle-btn .material-symbols-outlined,
+.theme-picker-btn .material-symbols-outlined { font-size: 19px; }
+
+.theme-picker-panel {
+    position: absolute;
+    bottom: calc(var(--bar-height) + var(--frame-w) + 66px);
+    right: calc(var(--frame-w) + 20px);
+    z-index: 1002;
+    background: var(--raised);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-lg);
+    padding: 14px;
+    display: none;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px 8px;
+    width: 440px;
+}
+/* שתי עמודות - 10 ערכות בלי שהפאנל יעלה עד למעלה */
+.theme-picker-panel.is-open { display: grid; }
+.theme-picker-title {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 4px;
+    grid-column: 1 / -1;
+}
+.theme-swatch-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 7px 8px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    transition: background 0.15s ease;
+}
+.theme-swatch-row:hover { background: var(--surface); }
+/* "אוטומטי" - שורה מלאה בראש הפאנל */
+.theme-swatch-row.is-auto { grid-column: 1 / -1; }
+.theme-swatch-row.is-selected { background: var(--surface); }
+.theme-swatch-dots {
+    display: flex;
+    flex-shrink: 0;
+}
+.theme-swatch-dots span {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--raised);
+    margin-right: -7px;
+}
+.theme-swatch-label {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+}
+.theme-swatch-check {
+    margin-inline-start: auto;
+    color: var(--text);
+    font-size: 18px !important;
+    visibility: hidden;
+}
+.theme-swatch-row.is-selected .theme-swatch-check { visibility: visible; }
+
+/* --- 12. YNET NEWS BAR --- */
+.news-bar {
+    position: absolute;
+    /* בתוך המסגרת, עם הפינות התחתונות המעוגלות של המסך הפנימי */
+    bottom: var(--frame-w);
+    left: var(--frame-w);
+    right: var(--frame-w);
+    height: var(--bar-height);
+    border-radius: 0 0 var(--frame-r) var(--frame-r);
+    background: var(--surface);
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    z-index: 1000;
+    overflow: hidden;
+    transition: background 0.4s ease;
+}
+.logo-area {
+    background: var(--ynet-red);
+    padding: 0 20px;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+.logo-area img { height: 24px; }
+.ticker-container {
+    flex: 1;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+}
+.ticker-track {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    animation: marquee var(--ticker-speed) linear infinite;
+}
+.ticker-track:hover { animation-play-state: paused; }
+@keyframes marquee {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(50%); }
+}
+.ticker-item {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding: 0 26px;
+    font-size: 18px;
+    font-weight: 500;
+    color: var(--text);
+    text-decoration: none;
+    transition: opacity 0.2s;
+}
+.ticker-item:hover { opacity: 0.75; }
+.ticker-time {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--faint);
+    font-variant-numeric: tabular-nums;
+}
+.separator {
+    display: inline-block;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--faint);
+    font-size: 0;
+    flex-shrink: 0;
+}
+#status-msg { padding: 0 22px; font-size: 15px; color: var(--muted); }
+
+/* --- 13. RESPONSIVE ---
+   אין: הדשבורד הוא קנבס פיקסלים קבוע (#tv-stage, ראו סעיף 4) שמתאים את עצמו
+   לכל מסך ע"י transform:scale אחיד ב-stage_scale.js, ולכן אין מסך "צר"
+   אמיתי שדורש לייאאוט נייד נפרד - וזה גם מה שגרם בעבר לאפליקציות הקיוסק
+   (Fully Kiosk / TVBro) "לפתוח כמו סלולאר" כשה-viewport שלהן נפל בטעות
+   בטווח ה-media query. --- */
+
+/* ============================================================
+   --- 14. מצב ניהול (אדמין) ---
+   כפתור המנעול + חלון העריכה שמאפשר לוועד הבית לערוך את ההודעות
+   ואת סטטוס הבניין מהמסך עצמו. ראו admin_panel.js.
+
+   הערה על מידות: כפתור המנעול יושב בתוך #tv-stage ולכן מוקטן/מוגדל
+   יחד עם הדשבורד. חלון העריכה עצמו מוצמד ל-body (מחוץ ל-#tv-stage)
+   ולכן מוצג בגודל אמיתי - כדי שיהיה קריא ונוח גם בעריכה מהטלפון.
+   ============================================================ */
+
+/* --- 14ב. שכבת הכהות + מסגרת החלון --- */
+.admin-root {
+    position: fixed;
+    inset: 0;
+    z-index: 5000;
+    display: none;
+    direction: rtl;
+    font-family: var(--font);
+}
+.admin-root.is-open { display: block; }
+
+.admin-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    backdrop-filter: blur(2px);
+}
+
+.admin-modal {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(560px, calc(100vw - 24px));
+    max-height: min(680px, calc(100vh - 24px));
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+}
+
+.admin-modal-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+}
+.admin-modal-head > .material-symbols-outlined {
+    font-size: 22px;
+    color: var(--gold);
+}
+.admin-modal-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--text);
+}
+.admin-close {
+    margin-inline-start: auto;
+    width: 30px;
+    height: 30px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s;
+}
+.admin-close:hover { background: var(--border); color: var(--text); }
+.admin-close .material-symbols-outlined { font-size: 20px; }
+
+.admin-modal-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 18px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+
+.admin-modal-foot {
+    flex-shrink: 0;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+.admin-foot-main  { display: flex; gap: 8px; }
+.admin-foot-extra {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: center;
+    border-top: 1px dashed var(--border);
+    padding-top: 10px;
+}
+
+/* --- 14ג. כפתורים --- */
+.admin-btn {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+.admin-btn.admin-btn-primary {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--on-accent);
+}
+.admin-btn.admin-btn-primary:hover { opacity: 0.88; }
+.admin-btn.admin-btn-ghost:hover { background: var(--border); }
+
+.admin-btn-sm {
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 5px 10px;
+    border-radius: var(--r-sm);
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, opacity 0.15s;
+}
+.admin-btn-sm.admin-btn-ghost:hover { background: var(--border); color: var(--text); }
+.admin-btn-sm.admin-btn-danger {
+    background: var(--red);
+    color: #fff;
+}
+.admin-btn-sm.admin-btn-danger:hover { opacity: 0.88; }
+
+.admin-icon-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s, color 0.15s, opacity 0.15s;
+}
+.admin-icon-btn:hover:not(:disabled) { background: var(--border); color: var(--text); }
+.admin-icon-btn:disabled { opacity: 0.3; cursor: default; }
+.admin-icon-btn .material-symbols-outlined { font-size: 17px; }
+.admin-icon-btn-danger:hover:not(:disabled) {
+    background: var(--red);
+    border-color: var(--red);
+    color: #fff;
+}
+
+/* --- 14ד. מסך ההתחברות --- */
+.admin-login { padding: 10px 0 4px; }
+.admin-login-text {
+    margin: 0 0 14px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+.admin-login-input { text-align: center; font-size: 1.05rem; letter-spacing: 2px; }
+.admin-login-error {
+    margin-top: 8px;
+    min-height: 18px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--red);
+    text-align: center;
+}
+
+/* --- 13ד1. אבחון הגדרות במסך ההתחברות ---
+   אומר בדיוק באיזה שלב ההגדרה נתקעה (פונקציה לא פרוסה / חסר משתנה
+   סביבה / אין רשת), במקום להשאיר את המשתמש לנחש */
+.admin-diag-link {
+    display: block;
+    margin: 4px auto 0;
+    padding: 4px 8px;
+    border: none;
+    background: none;
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.admin-diag {
+    display: none;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-size: 0.78rem;
+    line-height: 1.45;
+}
+.admin-diag.is-open { display: block; }
+.admin-diag-line {
+    display: flex;
+    align-items: flex-start;
+    gap: 7px;
+    font-weight: 700;
+    color: var(--text);
+}
+.admin-diag-line .material-symbols-outlined { font-size: 17px; flex-shrink: 0; }
+.admin-diag-ok  .material-symbols-outlined { color: var(--green); }
+.admin-diag-bad .material-symbols-outlined { color: var(--red); }
+.admin-diag-hint {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed var(--border);
+    color: var(--text-muted);
+    font-weight: 400;
+}
+.admin-diag-hint strong { color: var(--text); font-weight: 800; }
+
+/* --- 13ד2. שורת מצב (מאיפה התוכן שמוצג, ומתי עודכן) ---
+   זה מה שמונע את הבלבול "ערכתי ולא רואים את זה על הטלוויזיה" */
+.admin-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-size: 0.78rem;
+    font-weight: 700;
+    line-height: 1.45;
+    color: var(--text-muted);
+}
+.admin-banner .material-symbols-outlined {
+    font-size: 18px;
+    color: var(--green);
+    flex-shrink: 0;
+}
+.admin-banner-warn {
+    border-color: var(--red);
+    color: var(--text);
+}
+.admin-banner-warn .material-symbols-outlined { color: var(--red); }
+
+/* --- 14ה. לשוניות --- */
+.admin-tabs {
+    display: flex;
+    gap: 6px;
+    padding: 4px;
+    margin-bottom: 14px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: var(--r-md);
+}
+.admin-tab {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 8px;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
+}
+.admin-tab:hover { color: var(--text); }
+.admin-tab.is-active {
+    background: var(--surface);
+    border-color: var(--gold);
+    color: var(--gold);
+    box-shadow: var(--shadow-sm);
+}
+.admin-tab .material-symbols-outlined { font-size: 19px; }
+.admin-tab-count {
+    min-width: 20px;
+    padding: 1px 6px;
+    border-radius: 20px;
+    background: var(--border);
+    color: var(--text-muted);
+    font-size: 0.72rem;
+    font-weight: 800;
+}
+.admin-tab.is-active .admin-tab-count {
+    background: var(--gold);
+    color: var(--on-accent);
+}
+
+/* --- 14ו. כרטיסי העריכה --- */
+.admin-list { display: flex; flex-direction: column; gap: 12px; }
+
+.admin-empty {
+    padding: 26px 14px;
+    text-align: center;
+    font-size: 0.86rem;
+    color: var(--text-muted);
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: var(--r-md);
+}
+
+.admin-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--gold);
+    border-radius: var(--r-md);
+    padding: 12px 14px;
+    transition: border-color 0.2s;
+}
+.admin-card.is-urgent { border-right-color: var(--red); }
+
+.admin-card-head {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+.admin-card-title {
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: var(--text-muted);
+}
+.admin-card-actions {
+    margin-inline-start: auto;
+    display: flex;
+    gap: 5px;
+}
+
+.admin-field { margin-bottom: 10px; }
+.admin-field:last-child { margin-bottom: 0; }
+.admin-field-label {
+    display: block;
+    margin-bottom: 4px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+
+.admin-input {
+    width: 100%;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.15s, box-shadow 0.15s;
+}
+.admin-input:focus {
+    outline: none;
+    border-color: var(--gold);
+    box-shadow: 0 0 0 3px var(--gold-light);
+}
+.admin-input-sm { padding: 6px 9px; font-size: 0.82rem; }
+.admin-textarea { resize: vertical; min-height: 56px; line-height: 1.45; }
+.admin-select { cursor: pointer; }
+
+.admin-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.admin-check input { width: 16px; height: 16px; accent-color: var(--red); cursor: pointer; }
+
+.admin-add-btn {
+    width: 100%;
+    margin-top: 12px;
+    padding: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    border: 1px dashed var(--border);
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--gold);
+    font-family: inherit;
+    font-size: 0.88rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+}
+.admin-add-btn:hover { background: var(--surface-2); border-color: var(--gold); }
+.admin-add-btn .material-symbols-outlined { font-size: 20px; }
+
+/* --- 14ז. בוחר האייקונים --- */
+.admin-icon-preview {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 8px 11px;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: border-color 0.15s;
+}
+.admin-icon-preview:hover { border-color: var(--gold); }
+.admin-icon-preview i { font-size: 17px; color: var(--gold); width: 20px; text-align: center; }
+.admin-icon-preview-label { color: var(--text-muted); font-weight: 400; font-size: 0.8rem; }
+
+.admin-icon-grid {
+    display: none;
+    grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+    gap: 6px;
+    margin-top: 8px;
+    padding: 10px;
+    max-height: 230px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+}
+.admin-icon-grid.is-open { display: grid; }
+
+.admin-icon-cell {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 8px 3px;
+    border: 1px solid transparent;
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    font-family: inherit;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-align: center;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.admin-icon-cell i { font-size: 15px; }
+.admin-icon-cell:hover { border-color: var(--gold); color: var(--text); }
+.admin-icon-cell.is-selected {
+    border-color: var(--gold);
+    background: var(--gold-light);
+    color: var(--gold);
+}
+
+.admin-icon-custom {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;            /* במסך צר התווית והשדה יורדים לשתי שורות */
+    gap: 6px 8px;
+    padding-top: 8px;
+    margin-top: 2px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+}
+.admin-icon-custom .admin-input { flex: 1 1 150px; }
+
+/* --- 14ח. ייצוא, אישור ו-toast --- */
+.admin-note {
+    padding: 11px 13px;
+    margin-bottom: 12px;
+    border: 1px solid var(--border);
+    border-right: 4px solid var(--gold);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+}
+.admin-note strong { color: var(--text); }
+
+.admin-export-area {
+    min-height: 260px;
+    font-family: 'Courier New', monospace;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    direction: ltr;
+    text-align: left;
+    resize: vertical;
+}
+
+.admin-confirm {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    width: min(520px, calc(100vw - 40px));
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--red);
+    border-radius: var(--r-md);
+    box-shadow: var(--shadow-lg);
+}
+.admin-confirm-text {
+    flex: 1;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--text);
+    line-height: 1.4;
+}
+.admin-confirm-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+.admin-toast {
+    position: fixed;
+    bottom: 26px;
+    left: 50%;
+    transform: translate(-50%, 14px);
+    z-index: 6000;
+    padding: 11px 20px;
+    border-radius: 40px;
+    background: var(--text);
+    color: var(--bg);
+    font-family: var(--font);
+    font-size: 0.86rem;
+    font-weight: 800;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    pointer-events: none;
+}
+.admin-toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+.admin-toast-error {
+    background: var(--red);
+    color: #fff;
+    max-width: min(520px, calc(100vw - 32px));
+    text-align: center;
+    line-height: 1.4;
+    border-radius: var(--r-md);
+}
+
+.admin-btn:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
